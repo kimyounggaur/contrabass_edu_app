@@ -1,0 +1,14 @@
+/node_modules/
+/dist/
+/output/
+*.log
+/test-results/
+/playwright-report/
+/.vercel/
+# Local reference materials supplied alongside the app
+/GIF/
+/콘트라베이스*
+/contrabass-*.md
+/simandl_method*.pdf
+.DS_Store
+Thumbs.db

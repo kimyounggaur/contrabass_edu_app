@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#f5f7fb">
+    <meta name="description" content="콘트라베이스 운지와 연주를 3D로 돌려 보고, 계이름과 소리를 함께 익혀 보세요.">
+    <title>콘트라베이스 배우기</title>
+    <link rel="icon" href="./bass.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./app-192.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="preload" as="image" href="./stills/G-p3-1.webp">
+    <script type="importmap">{"imports":{"three":"./model/vendor/three.module.min.js"}}</script>
+  </head>
+  <body>
+    <header>
+      <div class="bar wrap">
+        <h1><img src="./bass.svg" width="42" height="46" alt="">콘트라베이스 배우기</h1>
+        <nav aria-label="학습 메뉴">
+          <button id="home" aria-current="page"><i data-i="Box"></i>3D 운지 연습</button>
+          <button data-open="chart"><i data-i="BookOpen"></i>운지표</button>
+          <button data-open="quiz"><i data-i="GraduationCap"></i>퀴즈</button>
+        </nav>
+        <div class="tools">
+          <button class="icon" id="mute" aria-label="음소거"></button>
+          <button class="icon" data-open="settings" aria-label="환경 설정"><i data-i="Settings"></i></button>
+          <span></span>
+          <button data-open="help" aria-label="사용법"><i data-i="CircleHelp"></i><b>사용법</b></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="stage panel" aria-label="3D 운지 모형">
+        <div class="canvas-wrap"><canvas id="bass" aria-label="드래그하여 회전하고 두 손가락으로 확대할 수 있어요"></canvas><img id="still" alt="" src="./stills/G-p3-1.webp" draggable="false"></div>
+        <div class="callouts" aria-hidden="true"></div>
+        <div class="viewer-tabs" role="group" aria-label="보는 위치">
+          <button data-view="left" aria-pressed="true">왼손</button>
+          <button data-view="right">오른손</button>
+          <button data-view="whole">전체</button>
+        </div>
+        <button class="icon expand" aria-label="화면 크게 보기" id="expand"><i data-i="Maximize"></i></button>
+        <div class="zoom">
+          <button aria-label="확대" data-action="in"><i data-i="Plus"></i></button>
+          <button aria-label="축소" data-action="out"><i data-i="Minus"></i></button>
+          <button aria-label="시점 초기화" data-action="reset"><i data-i="RotateCcw"></i></button>
+        </div>
+        <div class="drag"><i data-i="Rotate3d"></i>드래그하여 회전</div>
+        <div id="loading" role="status"><div class="spinner"></div>3D 준비 중</div>
+        <div class="wide-controls"><button data-step="-1" aria-label="이전 음"><i data-i="ChevronLeft"></i></button><button id="widePlay"></button><button data-step="1" aria-label="다음 음"><i data-i="ChevronRight"></i></button></div>
+      </section>
+      <section class="panel learning" aria-label="지금 배울 음">
+        <div class="lesson-head"><h2>지금 배울 음</h2><span id="shortcut"></span></div>
+        <div class="summary" aria-live="polite" aria-atomic="true">
+          <div class="pitch">
+            <div><strong id="sol"></strong><span id="abc"></span></div>
+            <div class="sound"><span>실음</span> <b id="sounding"></b><span id="hz"></span></div>
+          </div>
+          <div id="score"></div>
+        </div>
+        <dl class="details">
+          <div><dt><i data-i="SlidersVertical"></i>연주할 줄</dt><dd id="string"></dd></div>
+          <div><dt><i data-i="MapPin"></i>포지션</dt><dd id="position"></dd></div>
+          <div><dt><i data-i="Hand"></i>왼손 손가락</dt><dd id="finger"></dd></div>
+        </dl>
+        <button id="advice" data-open="guidance"><i data-i="Lightbulb"></i><span></span><i data-i="ChevronRight"></i></button>
+        <div class="technique" role="group" aria-label="연주 방법">
+          <button data-mode="pluck" aria-pressed="true">피치카토<span>손으로 뜯기</span></button>
+          <button data-mode="bow" aria-pressed="false">아르코<span>활로 켜기</span></button>
+        </div>
+        <div class="playback">
+          <button class="primary" id="play"></button>
+          <label id="speed"><span>1.0×</span><i data-i="ChevronDown"></i><select aria-label="연주 속도">
+            <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1.0×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+          </select></label>
+        </div>
+      </section>
+      <section class="notes panel" aria-label="음 선택">
+        <div class="note-head">
+          <div class="tabs" role="group" aria-label="음역">
+            <button data-group="low" aria-pressed="true">낮은 계이름</button>
+            <button data-group="high" aria-pressed="false">높은 계이름</button>
+            <button data-group="sharp" aria-pressed="false">반음</button>
+          </div>
+          <button id="auto"></button>
+        </div>
+        <div id="keys"></div>
+      </section>
+    </main>
+    <dialog aria-labelledby="title"><div class="dialog-top"><h2 id="title"></h2><button aria-label="닫기" id="close"><i data-i="X"></i></button></div><div id="contents"></div></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
