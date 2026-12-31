@@ -4,6 +4,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join, sep } from 'node:path'
 import { getNote, groups } from '../src/notes.js'
+import { SONG_NOTES } from '../src/songs.js'
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 const files = (await readdir(dist, { recursive: true, withFileTypes: true }))
@@ -14,7 +15,7 @@ const files = (await readdir(dist, { recursive: true, withFileTypes: true }))
 
 const core = []
 const optional = []
-const lessonStills = new Set(Object.values(groups).flatMap(g=>g.notes.map(w=>'stills/'+getNote(w).id+'.webp')))
+const lessonStills = new Set([...Object.values(groups).flatMap(g=>g.notes.map(w=>getNote(w).id)), ...SONG_NOTES].map(id=>'stills/'+id+'.webp'))
 const digest = createHash('sha256').update(await readFile(new URL(import.meta.url)))
 let bytes = 0
 for (const name of files) {

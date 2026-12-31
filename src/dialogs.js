@@ -59,12 +59,21 @@ export function setupDialogs({ state, prefs, save, select, sound, stop, viewer }
       </ol>
       <h3>악보와 실제 소리</h3>
       <p>콘트라베이스는 악보에 적힌 음보다 한 옥타브 낮게 울려요. 가온 도(C4)를 연주하면 실음은 C3예요. 개방현은 낮은 줄부터 E1, A1, D2, G2예요.</p>
+      <h3>곡 연습</h3>
+      <ol class="tips">
+        <li>짧은 노래 다섯 곡을 듣기, 한 음씩, 어려운 곳, 따라 연주의 네 걸음으로 익혀요. 모두 라장조이고, 제1포지션에서 손 자리를 옮기지 않아요.</li>
+        <li>칸 위의 ‘D·4’는 D현을 4번 새끼손가락으로 누른다는 뜻이에요. 0은 개방현이에요. 아르코에서는 칸 아래의 ⊓가 내림활, ∨가 올림활이에요.</li>
+        <li>주황 테두리는 다음 음이고, 붉은 세모는 그 앞에서 현을 바꾸는 어려운 곳이에요. 연주가 맞았는지는 확인하지 않아요.</li>
+      </ol>
+      <p>곡의 조와 손가락, 활 방향은 강사 확인 전이에요. 선생님과 확인해 주세요.</p>
       <h3>키보드 단축키</h3>
       <dl class="shortcuts">${Object.values(groups).map(g=>'<div><dt>'+g.label+'</dt><dd><kbd>'+g.key+' + 1–'+g.notes.length+'</kbd></dd></div>').join('')}
         <div><dt>선택한 음역에서 고르기</dt><dd><kbd>1–8</kbd></dd></div>
         <div><dt>이전 음 · 다음 음</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div>
         <div><dt>재생 · 정지 / 선택한 버튼 실행</dt><dd><kbd>Space</kbd></dd></div>
         <div><dt>확대 화면이나 창 닫기</dt><dd><kbd>Esc</kbd></dd></div>
+        <div><dt>곡 연습에서 곡 고르기</dt><dd><kbd>1–5</kbd></dd></div>
+        <div><dt>곡 연습에서 앞뒤 줄</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div>
       </dl>
       <p>브라우저가 Ctrl 또는 Alt와 숫자 조합을 탭 전환 등으로 먼저 사용할 수 있어요. 이때는 음역을 누른 뒤 숫자만 눌러 주세요.</p>
       ${extra}

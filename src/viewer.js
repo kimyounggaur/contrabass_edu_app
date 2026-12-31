@@ -1,4 +1,5 @@
 import { $, $$, icon, pressed } from './ui.js'
+import { notes } from './notes.js'
 
 export function makeViewer(state, prefs, onSound, updateTip) {
   let stage, failed=false, pending=false, generation=0
@@ -8,7 +9,8 @@ export function makeViewer(state, prefs, onSound, updateTip) {
   const canvas = $('#bass')
   const still = $('#still')
   const points = fetch('./stills/points.json').then(r=>r.json()).catch(()=>({}))
-  const mode = ()=>prefs.mode==='pluck'?'pluck':prefs.bow
+  const mode = ()=>(state.tech||prefs.mode)==='pluck'?'pluck':prefs.bow // state.tech: 곡 연습에서 고른 주법
+  const hooks = {} // 곡 연습이 넣는다. frame(): 한 번 그린 뒤, ready(): 3D가 열린 뒤
   const modelView = ()=>state.view==='right' && stage?.bowing()?'hold':state.view
   const expanded = ()=>root.classList.contains('large')
   function expand(value) {
@@ -48,6 +50,7 @@ export function makeViewer(state, prefs, onSound, updateTip) {
   }
 
   function frame(camera, model, data) {
+    if(stage) hooks.frame?.()
     const n=data.notes[model.note]
     if(!stage || !n || model.move || model.fly || state.note.id!==model.note) {callouts.hidden=true;return}
     const line=data.strings[n.string]
@@ -110,8 +113,9 @@ export function makeViewer(state, prefs, onSound, updateTip) {
       stage=obj
       apply()
       setView(state.view,true)
-      if(prefs.mode==='bow') await syncHand()
+      if(mode()!=='pluck') await syncHand()
       if(pending) play(state.note)
+      hooks.ready?.()
     } catch(e) {
       fallback(e)
     }
@@ -142,5 +146,11 @@ export function makeViewer(state, prefs, onSound, updateTip) {
     pending=false
     if(stage) stage.setNote(state.note.id,{instant:true,quiet:true})
   }
-  return {init,apply,play,stop,setView,expand,expanded,syncHand}
+  /** 소리 없이 표식과 정지 그림의 음만 바꾼다 */
+  function show(id) {
+    state.note=notes[id]
+    if(!stage) preview()
+  }
+  const fits = ()=>!stage || stage.state.right===mode()
+  return {init,apply,play,stop,setView,expand,expanded,syncHand,show,fits,hooks,get stage(){return stage}}
 }

@@ -6,6 +6,7 @@ import { getNote, notes, groups, keyboardChoice, listenPitch, staff, hint } from
 import { BassAudio } from './audio.js'
 import { makeViewer } from './viewer.js'
 import { setupDialogs } from './dialogs.js'
+import { makeSongs } from './song.js'
 
 paintIcons()
 const saved = (()=>{ try { return JSON.parse(localStorage.getItem('bassPrefs')) } catch { return null } })()
@@ -15,7 +16,8 @@ const sound = new BassAudio()
 const state = { group:'low', index:0, note:getNote(60), view:'left', playing:false, auto:false }
 let nextTimer, stopTimer, active = false
 const viewer = makeViewer(state, prefs, onSound, updateTip)
-const dialog = setupDialogs({ state, prefs, save, select, sound, stop, viewer })
+const songs = makeSongs({ state, prefs, sound, viewer, stop, render })
+const dialog = setupDialogs({ state, prefs, save, select, sound, stop:()=>songs.on?songs.pause():stop(), viewer })
 function updateTip() {
   $('#advice span').textContent=hint(state.note,state.view,prefs)
 }
@@ -101,6 +103,7 @@ function choose(group, index, auto=false) {
   play()
 }
 function select(id) {
+  songs.leave(true)
   const n=notes[id]
   const group=[state.group,...Object.keys(groups)].find(g=>groups[g].notes.includes(n.written)) || state.group
   Object.assign(state,{group, note:n, index:groups[group].notes.indexOf(n.written),auto:false})
@@ -108,6 +111,7 @@ function select(id) {
   play()
 }
 function step(d) {
+  if (songs.on) { songs.step(d); return }
   const len=groups[state.group].notes.length
   choose(state.group,(Math.max(0,state.index)+d+len)%len)
 }
@@ -121,6 +125,7 @@ function setMode(mode) {
   play()
 }
 function togglePlay() {
+  if (songs.on) { songs.wide(); return }
   if (state.playing) stop()
   else play()
 }
@@ -131,7 +136,8 @@ $$('[data-step]').forEach(el=>el.onclick=()=>step(+el.dataset.step))
 $$('[data-mode]').forEach(el=>el.onclick=()=>setMode(el.dataset.mode))
 $$('[data-group]').forEach(el=>el.onclick=()=>choose(el.dataset.group,0))
 $$('[data-open]').forEach(el=>el.onclick=()=>dialog.open(el.dataset.open))
-$('#home').onclick=()=>{ viewer.setView('left'); window.scrollTo({ top:0, behavior:'smooth' }) }
+$('#home').onclick=()=>{ songs.leave(); viewer.setView('left'); window.scrollTo({ top:0, behavior:'smooth' }) }
+$('#songs').onclick=()=>songs.enter()
 $('#mute').onclick=()=>{
   prefs.muted=!prefs.muted
   if (!prefs.muted && !prefs.volume) prefs.volume=.84
@@ -147,6 +153,7 @@ $('#speed select').onchange=e=>{
 }
 document.addEventListener('keydown',e=>{
   if ($('dialog').open || e.isComposing || e.target.matches('input,textarea,select,[contenteditable=true]')) return
+  if (songs.key(e)) return
   const key=keyboardChoice(e,state.group)
   if (key) {
     e.preventDefault()
@@ -165,7 +172,10 @@ document.addEventListener('keydown',e=>{
     step(e.key==='ArrowLeft'?-1:1)
   }
 })
-document.addEventListener('visibilitychange',()=>{if(document.hidden && state.playing) stop()})
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden) songs.pause()
+  if(document.hidden && state.playing) stop()
+})
 $$('button[aria-label]').forEach(el=>{if(!el.title) el.title=el.ariaLabel})
 save()
 render()
